@@ -1,24 +1,34 @@
 # Meerkat Monochrome
 
-Meerkat Monochrome is a monochrome camera project that I started as a hobby. This repository contains the complete design, including PCB layouts, firmware, and supporting tools. The camera hardware consists of:
-- an MT9M001C12STM monochrome image sensor
-- an RP2354A used as the camera's processing and control unit
-- an APS6404L-3SQR QSPI PSRAM for the frame buffer
-- an FM25L16B F-RAM to permanently store data (e.g., the frame count)
+Meerkat Monochrome is a black-and-white digital camera that I am building as a hobby. This repository contains the full design: the mainboard PCB, the firmware, and supporting tools.
 
-The image sensor itself is capable of operating at clock speeds up to 48 MHz. However, in this design the pixel clock is set to 6.5 MHz, because the PSRAM frame buffer cannot accept data at higher throughput. This also means the project doesn't require a high-speed PCB, which makes my job easier since I'm not a professional PCB designer.
-![PCB Prototype Image](images/pcb.jpg "PCB Prototype")
+![Mainboard prototype](images/pcb.jpg "Mainboard prototype")
 
-The PCB design has tiny 0402 components. They require a steady hand, but you can still assemble the board manually using a reflow oven.
+## Hardware
 
-The firmware is written entirely in Rust and is actively under development. When this project started, there was no Rust library available to interface with the MT9M001C12STM sensor, so this repository also incleads a tool that automatically generates a library from a JSON sensor description file. Please see the `mt9m001` project for details.
+The camera is built around four main parts:
 
-# Examples
+- **MT9M001C12STM**: monochrome image sensor
+- **RP2354A**: microcontroller that runs the camera
+- **APS6404L-3SQR**: QSPI PSRAM for the frame buffer
+- **FM25L16B**: F-RAM for permanent data, such as the frame count
 
-An example image taken during prototype PCB testing:
+The sensor supports clock speeds up to 48 MHz, but this design runs the pixel clock at 6.5 MHz because the PSRAM cannot accept data any faster. The lower speed also keeps the mainboard simple, as it does not need a high-speed layout.
 
-![Example Photo](images/315.png "Example Photo")
+The mainboard uses tiny 0402 components. You can assemble it by hand with a reflow oven, but you will need a steady hand.
 
-If you have a close look at the image above, you can see the fixed pattern noise. It is more visible when the sensor is evenly exposed to light.
+## Firmware
 
-![Example Photo](images/381.png "Example Photo")
+The firmware is written entirely in Rust and is under active development.
+
+There was no Rust library for the image sensor when I started, so I made a tool that generates one from a JSON description of the sensor. See the `mt9m001` project for details.
+
+## Example Photos
+
+This photo was taken while testing the prototype mainboard:
+
+![Example photo](images/315.png "Example photo")
+
+If you look closely, you can see fixed pattern noise. It is easier to see when the sensor is evenly lit:
+
+![Fixed pattern noise under even light](images/381.png "Fixed pattern noise under even light")
