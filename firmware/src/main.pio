@@ -28,7 +28,7 @@
     wait 0 gpio 5
     mov osr, ::pins
     out null, 22
-    out y, 8;
+    out y, 8
     in osr, 2
     in x, 6
     in y, 8
