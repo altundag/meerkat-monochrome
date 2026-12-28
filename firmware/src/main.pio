@@ -10,7 +10,6 @@
 ; The delayed first wait skips the short false pulse that can follow the last
 ; pixel of a row; the second wait passes only if the pin is still high.
 
-
 .program transfer
 
 .wrap_target
