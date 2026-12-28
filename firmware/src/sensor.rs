@@ -7,8 +7,9 @@ use rp235x_hal::{
 
 use mt9m001::MT9M001;
 
+// Image size in pixels: the full array, including the dark rows and columns
 pub const HEIGHT: u16 = 1048;
-pub const WIDTH: u16 = 1310;
+pub const WIDTH: u16 = 1312;
 pub const FREQUENCY: u32 = 6_500_000;
 
 pub struct Sensor<I2C: I2c, SP: OutputPin, TP: OutputPin> {
@@ -90,14 +91,15 @@ where
         self.mt9m001
             .set_column_start(0)
             .map_err(|_| SensorError::Spi)?;
+        // Size registers take the size minus one; the column value must be odd
         self.mt9m001
-            .set_column_size(WIDTH)
+            .set_column_size(WIDTH - 1)
             .map_err(|_| SensorError::Spi)?;
         self.mt9m001
             .set_row_start(0)
             .map_err(|_| SensorError::Spi)?;
         self.mt9m001
-            .set_row_size(HEIGHT)
+            .set_row_size(HEIGHT - 1)
             .map_err(|_| SensorError::Spi)?;
         self.mt9m001
             .set_horizontal_blanking(0)

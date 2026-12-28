@@ -20,7 +20,7 @@ use rp235x_hal::{
     timer::CopyableTimer0,
 };
 
-const NUMBER_OF_PIXELS: usize = (sensor::WIDTH as usize + 2) * sensor::HEIGHT as usize;
+const NUMBER_OF_PIXELS: usize = sensor::WIDTH as usize * sensor::HEIGHT as usize;
 const U32_IMAGE_BUFFER_LENGTH: usize = NUMBER_OF_PIXELS * 10 / 32;
 
 #[unsafe(link_section = ".start_block")]
@@ -117,6 +117,7 @@ fn main() -> ! {
     );
     let (mut pio, sm0, _, _, _) = p.PIO0.split(&mut p.RESETS);
     let installed_program = pio.install(&pio_capture.program).unwrap();
+    // The data bus is wired in reverse: sensor_d0 (GPIO6) is DOUT9, sensor_d9 (GPIO15) is DOUT0
     let sensor_d0: gpio::Pin<_, gpio::FunctionPio0, _> = pins.gpio6.into_function();
     let sensor_d1: gpio::Pin<_, gpio::FunctionPio0, _> = pins.gpio7.into_function();
     let sensor_d2: gpio::Pin<_, gpio::FunctionPio0, _> = pins.gpio8.into_function();
@@ -177,9 +178,12 @@ fn main() -> ! {
     let mut sdmmc_memory = sdmmc::Sdmmc::new(sdmmc_spi_bus, &mut timer);
 
     // Capture frame...
-    for denominator in (24..=25).step_by(20) {
-        sm.clear_fifos();
-        let running_sm = sm.start();
+    for denominator in (1..=25).step_by(5) {
+        // start() resumes where the last capture stopped, so reset the program position and
+        // shift registers, then drop anything left in the FIFO before the DMA starts
+        let mut running_sm = sm.start();
+        running_sm.restart();
+        running_sm.clear_fifos();
         transfer.bswap(false);
         let running_transfer = transfer.start();
 
@@ -205,7 +209,7 @@ fn main() -> ! {
 
             let (_, image, _) = unsafe { to.align_to_mut::<u8>() };
             if sdmmc_memory
-                .write_image(image_counter, sensor::WIDTH + 2, sensor::HEIGHT, 10, image)
+                .write_image(image_counter, sensor::WIDTH, sensor::HEIGHT, 10, image)
                 .is_err()
             {
                 blink(&mut timer, &mut status_led, 6);
