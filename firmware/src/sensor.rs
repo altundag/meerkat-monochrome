@@ -148,8 +148,12 @@ where
             .map_err(|_| SensorError::Spi)?;
         let (numerator, denominator) = shutter;
         let integration_time_in_clock_periods = (numerator * FREQUENCY) / denominator;
-        let shutter_width = (integration_time_in_clock_periods + 180 + 4 * shutter_delay as u32)
-            / (col_size as u32 + horizontal_blanking as u32 + 226);
+        // The sensor treats horizontal blanking below 19 as 19
+        let row_time = col_size as u32 + 1 + 244 + horizontal_blanking.max(19) as u32 - 19;
+        let exposure = integration_time_in_clock_periods + 180 + 4 * shutter_delay as u32;
+        // Adding half a row makes the division round to nearest instead of down.
+        // Expose at least one row, and at most what the 14-bit register can hold.
+        let shutter_width = ((exposure + row_time / 2) / row_time).clamp(1, 0x3FFF);
         self.mt9m001
             .set_shutter_width(shutter_width as u16)
             .map_err(|_| SensorError::Spi)?;
