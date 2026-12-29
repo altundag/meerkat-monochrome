@@ -1,7 +1,8 @@
 use embedded_hal::delay::DelayNs;
 use rp235x_hal::{Timer, arch, pac::QMI, timer::CopyableTimer0};
 
-pub const BASE_ADDRESS: usize = 0x11000000;
+// Uncached, so sequential DMA writes go out as long bursts (0x11000000 is the cached alias)
+pub const BASE_ADDRESS: usize = 0x15000000;
 
 // APS6404L-3SQR-ZR QSPI PSRAM constraints
 const MAX_PSRAM_FREQ: u32 = 133_000_000;

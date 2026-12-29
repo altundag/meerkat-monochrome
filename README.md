@@ -13,7 +13,7 @@ The camera is built around four main parts:
 - **APS6404L-3SQR**: QSPI PSRAM for the frame buffer
 - **FM25L16B**: F-RAM for permanent data, such as the frame count
 
-The sensor supports clock speeds up to 48 MHz, but this design runs the pixel clock at 6.5 MHz because the PSRAM cannot accept data any faster. The lower speed also keeps the mainboard simple, as it does not need a high-speed layout.
+The sensor supports pixel clocks up to 48 MHz, but this design runs at 10 MHz because the PIO capture program tops out at about 12 MHz (with a 150 MHz system clock). This gives a frame readout of about 163 ms and a fastest shutter speed of about 1/7300 s. It also keeps the mainboard simple, with no need for a high-speed layout.
 
 The mainboard uses tiny 0402 components. You can assemble it by hand with a reflow oven, but you will need a steady hand.
 
